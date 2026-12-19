@@ -1,4 +1,4 @@
-# CLAUDE.md — biwt-jvm (BIWT, JVM implementation)
+# AGENTS.md — biwt-jvm (BIWT, JVM implementation)
 
 ## About the User
 
@@ -15,7 +15,6 @@ over-explaining.
 |----------|---------|
 | [README.md](README.md) | Project overview + **Implementation Status** (what is built, what remains) |
 | [PRD.md](PRD.md) | Behavioral specification for every feature — acceptance criteria and edge cases |
-| [progress.md](progress.md) | Session journal: decisions made, approaches rejected, open questions |
 
 Start any feature session by reading the relevant PRD entry and the
 Implementation Status section of `README.md`.
@@ -75,7 +74,7 @@ Prohibited:
 ## Build and test commands
 
 ```sh
-./gradlew :core:test                       # 30 unit tests in the core
+./gradlew test                             # all unit tests, core and extension
 ./gradlew :qupath-extension:shadowJar      # fat jar in qupath-extension/build/libs/
 ./gradlew build                            # everything
 ```
@@ -95,12 +94,10 @@ cp qupath-extension/build/libs/qupath-extension-biwt-*-all.jar \
    `README.md`. If neither exists, draft a PRD entry first.
 2. **Write a design brief** in the response *before* code changes
    (template below). Wait for human approval.
-3. **Add the open-question/decision section to `progress.md`** as you reason
-   through the design.
-4. **Implement.** Tests added/updated for any new behavior in `core`.
-5. **Update `README.md` Implementation Status** when a feature is complete.
-6. **Trim PRD.md and progress.md** to reflect the final implementation.
-7. **Commit** with a focused message; co-author tag `Co-Authored-By: Claude Opus 4.7`.
+3. **Implement.** Tests added/updated for any new behavior in `core`.
+4. **Update `README.md` Implementation Status** when a feature is complete.
+5. **Trim PRD.md** to reflect the final implementation.
+6. **Commit** with a focused message; co-author tag `Co-Authored-By: Claude Opus 4.7`.
 
 ### Design brief template
 
@@ -135,7 +132,7 @@ cp qupath-extension/build/libs/qupath-extension-biwt-*-all.jar \
 
 A feature is complete when **all** of:
 
-1. **Tests pass:** `./gradlew :core:test` green; new unit tests for the new behavior in `core` if applicable.
+1. **Tests pass:** `./gradlew test` green; new unit tests for the new behavior in `core` if applicable.
 2. **End-to-end check:** wizard or Groovy script verifies the feature on a real image (or synthetic when sufficient).
 3. **Docstrings written:** every new public class/record/method has a Javadoc with intent, parameters, and (when non-obvious) usage.
 4. **README updated:** Implementation Status marks the feature complete (move from "Planned" to "Completed").
@@ -185,66 +182,63 @@ Three distribution channels:
 
 ## Releasing a new version
 
-Step-by-step for cutting a new release (replace `0.X.0` with the actual version).
-Steps in this repo come first; the catalog repo is last but **mandatory** for
+Step-by-step for cutting a new release. In the commands below, `<version>` is
+the new version number. Steps in this repo come first; the catalog repo is last but **mandatory** for
 catalog users to see the new release.
 
 ### In `biwt-jvm` (this repo)
 
-1. Bump `version` in **`qupath-extension/build.gradle.kts`** and the root
-   **`build.gradle.kts`** from the previous version to `0.X.0`. Both files,
-   same number.
+1. Update `version` in **`gradle.properties`**. It is the only place the
+   version is set; both projects and the extension jar's name read it.
 2. Update **`README.md`** Implementation Status (move shipped items into the
    completed bucket; trim Planned).
 3. Update **`PRD.md`** if any behaviour changed since last release.
-4. Add a session entry to **`progress.md`** capturing the why behind any
-   non-obvious design decisions.
-5. Run the full suite: `./gradlew :core:test`. All tests must be green.
-6. Build the fat jar: `./gradlew :qupath-extension:shadowJar`. Result lives at
-   `qupath-extension/build/libs/qupath-extension-biwt-0.X.0-all.jar`.
-7. Commit, then tag: `git tag -a v0.X.0 -m "v0.X.0 — <one-line summary>"`.
-8. Push: `git push origin main && git push origin v0.X.0`.
-9. Draft the release notes. These live **only on the GitHub release**, not in
+4. Run the full suite: `./gradlew test`. All tests must be green.
+5. Build the fat jar: `./gradlew :qupath-extension:shadowJar`. Result lives at
+   `qupath-extension/build/libs/qupath-extension-biwt-<version>-all.jar`.
+6. Commit, then tag: `git tag -a v<version> -m "v<version> — <one-line summary>"`.
+7. Push: `git push origin main && git push origin v<version>`.
+8. Draft the release notes. These live **only on the GitHub release**, not in
    the repo — write them in a scratch file (anywhere; `release-notes/` is
    gitignored if you want a local home for them), then pass it to the next
    step. Use full-width lines (no mid-paragraph wrapping), lead with "what is
    this" so it reads for someone landing on the release page cold, and put the
    catalog URL in a fenced code block so GitHub renders a copy button.
-10. `gh release create v0.X.0 --repo drbergman-lab/biwt-jvm
-    qupath-extension/build/libs/qupath-extension-biwt-0.X.0-all.jar
-    --title "v0.X.0 — <one-line summary>"
+9. `gh release create v<version> --repo drbergman-lab/biwt-jvm
+    qupath-extension/build/libs/qupath-extension-biwt-<version>-all.jar
+    --title "v<version> — <one-line summary>"
     --notes-file <scratch-notes-file>`.
-11. Smoke-test the published release: download the jar from the public URL,
+10. Smoke-test the published release: download the jar from the public URL,
     drop into QuPath, walk the wizard once on a known image, confirm the
     output matches the previous release for an unchanged feature path.
 
 ### In `drbergman-lab/qupath-catalog` (the catalog repo)
 
-12. Edit **`catalog.json`** in that repo: prepend a new release entry under the
+11. Edit **`catalog.json`** in that repo: prepend a new release entry under the
     BIWT extension's `releases` array. Newer first.
     ```json
     {
-        "name": "v0.X.0",
-        "main_url": "https://github.com/drbergman-lab/biwt-jvm/releases/download/v0.X.0/qupath-extension-biwt-0.X.0-all.jar",
+        "name": "v<version>",
+        "main_url": "https://github.com/drbergman-lab/biwt-jvm/releases/download/v<version>/qupath-extension-biwt-<version>-all.jar",
         "version_range": { "min": "v0.7.0" }
     }
     ```
-13. Validate before pushing:
+12. Validate before pushing:
     ```sh
     pip install git+https://github.com/qupath/extension-catalog-model
     python -c "from extension_catalog_model.model import Catalog; \
                Catalog.parse_file('catalog.json'); print('valid')"
     ```
     The validator hits `main_url` and `homepage` live to confirm 200 — so the
-    GitHub release from step 10 must already be published before this runs.
-14. Commit, push. The change is live to QuPath users at the catalog URL
+    GitHub release from step 9 must already be published before this runs.
+13. Commit, push. The change is live to QuPath users at the catalog URL
     immediately — QuPath refetches on each Manage-extensions open.
 
 ### Optional post-release
 
-15. forum.image.sc post (once per significant release; usually `v0.3.0` style,
+14. forum.image.sc post (once per significant release; usually `v0.3.0` style,
     not every patch).
-16. Update the user's `README.md` in the catalog repo if the listed extensions
+15. Update the user's `README.md` in the catalog repo if the listed extensions
     table needs adjustment.
 
 ## QuPath 0.7 API gotchas

@@ -5,10 +5,13 @@ plugins {
     id("qupath-conventions")
 }
 
+// Set once, in gradle.properties; read here so the jar's name carries it.
+val releaseVersion = project.version.toString()
+
 qupathExtension {
     name = "qupath-extension-biwt"
     group = "io.github.drbergmanlab.biwt"
-    version = "0.5.1"
+    version = releaseVersion
     description = "BIWT — sample digital pathology images on a regular grid for ABM (PhysiCell) substrate initial conditions."
     automaticModule = "io.github.drbergmanlab.biwt.qupath"
 }

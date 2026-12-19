@@ -28,6 +28,18 @@ jobs:
       - name: Run tests
         run: ./gradlew test --no-daemon
 
+      # The jar a release ships, built the same way the release checklist does,
+      # so a packaging break shows up on the PR rather than at release time.
+      - name: Build release jar
+        run: ./gradlew :qupath-extension:shadowJar --no-daemon
+
+      - name: Upload release jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: qupath-extension-biwt-jar
+          path: qupath-extension/build/libs/qupath-extension-biwt-*-all.jar
+          if-no-files-found: error
+
       - name: Upload test reports on failure
         if: failure()
         uses: actions/upload-artifact@v4
