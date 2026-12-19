@@ -39,7 +39,6 @@ jobs:
           name: qupath-extension-biwt-jar
           path: qupath-extension/build/libs/qupath-extension-biwt-*-all.jar
           if-no-files-found: error
-          retention-days: 14
 
       - name: Upload test reports on failure
         if: failure()

@@ -151,15 +151,13 @@ The build is two modules:
 | Document | Purpose |
 |----------|---------|
 | [`PRD.md`](PRD.md) | Behavioral specification for every feature — acceptance criteria and edge cases |
-| [`progress.md`](progress.md) | Session journal: decisions made, approaches rejected, open questions |
-| [`CLAUDE.md`](CLAUDE.md) | Orientation for AI-assisted contributors (and a useful intro for human ones) |
+| [`AGENTS.md`](AGENTS.md) | Orientation for AI-assisted contributors (and a useful intro for human ones) |
 | [`my_qupath_plugin_context.html`](my_qupath_plugin_context.html) *(local only)* | Original design brief that kicked off the project |
 
 ## Implementation Status
 
 > Authoritative record of what is built. Update when features ship. See
-> [PRD.md](PRD.md) for behavioral specs and [progress.md](progress.md) for
-> decision rationale.
+> [PRD.md](PRD.md) for behavioral specs.
 
 ### Completed (v0.1.0 — MVP)
 
