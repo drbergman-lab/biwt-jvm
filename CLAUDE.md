@@ -75,7 +75,7 @@ Prohibited:
 ## Build and test commands
 
 ```sh
-./gradlew :core:test                       # 30 unit tests in the core
+./gradlew test                             # all unit tests, core and extension
 ./gradlew :qupath-extension:shadowJar      # fat jar in qupath-extension/build/libs/
 ./gradlew build                            # everything
 ```
@@ -135,7 +135,7 @@ cp qupath-extension/build/libs/qupath-extension-biwt-*-all.jar \
 
 A feature is complete when **all** of:
 
-1. **Tests pass:** `./gradlew :core:test` green; new unit tests for the new behavior in `core` if applicable.
+1. **Tests pass:** `./gradlew test` green; new unit tests for the new behavior in `core` if applicable.
 2. **End-to-end check:** wizard or Groovy script verifies the feature on a real image (or synthetic when sufficient).
 3. **Docstrings written:** every new public class/record/method has a Javadoc with intent, parameters, and (when non-obvious) usage.
 4. **README updated:** Implementation Status marks the feature complete (move from "Planned" to "Completed").
@@ -191,15 +191,15 @@ catalog users to see the new release.
 
 ### In `biwt-jvm` (this repo)
 
-1. Bump `version` in **`qupath-extension/build.gradle.kts`** and the root
-   **`build.gradle.kts`** from the previous version to `0.X.0`. Both files,
-   same number.
+1. Bump `version` in **`gradle.properties`** from the previous version to
+   `0.X.0`. It is the only place the version is set; both projects and the
+   extension jar's name read it.
 2. Update **`README.md`** Implementation Status (move shipped items into the
    completed bucket; trim Planned).
 3. Update **`PRD.md`** if any behaviour changed since last release.
 4. Add a session entry to **`progress.md`** capturing the why behind any
    non-obvious design decisions.
-5. Run the full suite: `./gradlew :core:test`. All tests must be green.
+5. Run the full suite: `./gradlew test`. All tests must be green.
 6. Build the fat jar: `./gradlew :qupath-extension:shadowJar`. Result lives at
    `qupath-extension/build/libs/qupath-extension-biwt-0.X.0-all.jar`.
 7. Commit, then tag: `git tag -a v0.X.0 -m "v0.X.0 — <one-line summary>"`.

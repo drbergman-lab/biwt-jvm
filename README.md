@@ -133,7 +133,7 @@ toolchain-provisioned JDK 25 (downloaded automatically on first build).
 ```sh
 git clone https://github.com/drbergman-lab/biwt-jvm
 cd biwt-jvm
-./gradlew :core:test                    # 101 unit tests in the core
+./gradlew test                          # all unit tests, core and extension
 ./gradlew :qupath-extension:shadowJar   # fat jar in qupath-extension/build/libs/
 ```
 
@@ -187,7 +187,7 @@ The build is two modules:
 - [x] **PhysiCell-exact mesh frame** — the voxel grid and sampler are anchored at the annotation's bottom-left corner and discretized exactly like a PhysiCell `Cartesian_Mesh` (`min + (k+0.5)·d`, bottom→top). The CSV is written in PhysiCell mesh order so it loads voxel-for-voxel whether read by coordinate or positionally.
 - [x] **PhysiCell domain-bounds readout** — `PhysiCellDomain` derives `x_min…z_max, dx, dy, dz` from the grid (2D z-slice). The wizard shows the bounds in the plan dialog and writes a paste-ready `<domain>` XML sidecar next to the CSV on save.
 - [x] **Cell placement export** — places segmented, classified cells (from StarDist / Cellpose / InstanSeg / built-in detection) as PhysiCell cell initial conditions. Centroids map through a shared `CoordinateTransform` (same frame as the substrate voxels), QuPath classifications become named cell types, cells outside the domain are clipped, and an optional `volume` column is derived from segmented area (equivalent-sphere). Headless `BiwtCellPlacer` + *Place cells…* wizard. CSV: `x,y,z,type[,volume]`.
-- [x] **CI** — GitHub Actions runs the full test suite on every push and PR.
+- [x] **CI** — GitHub Actions runs the full test suite and builds the release jar (kept as a workflow artifact) on every push and PR.
 
 ### Completed (v0.4.0 — unified initial-conditions flow)
 

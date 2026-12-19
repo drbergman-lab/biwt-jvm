@@ -1,5 +1,30 @@
 # progress.md — biwt-jvm Session Journal
 
+## Session: Release jar in CI, one version number (2026-12-19)
+
+### Goal
+
+Catch packaging breaks before release day, and stop the version from living in
+more than one place.
+
+### Key design decisions
+
+- **CI now builds the release jar** (`:qupath-extension:shadowJar`) after the
+  tests and uploads it as a workflow artifact. This supersedes the "CI runs
+  `test`, not `build`" call in the CI session below: a packaging break such as
+  the shadow-vs-implementation bug now fails the PR instead of turning up in
+  the release smoke test, and every PR has a jar to try.
+- **The version lives in `gradle.properties` only** (`version=...`). Gradle
+  applies it to every project; `qupath-extension/build.gradle.kts` reads it
+  for `qupathExtension.version`, which names the jar. The release checklist in
+  `CLAUDE.md` now bumps that one line.
+- **`Biwt.VERSION` removed.** The constant still said `0.1.0-SNAPSHOT` and
+  nothing referenced it (nor the `Biwt` class, which held only it).
+- **`./gradlew test` everywhere** in the docs. `:core:test` skipped the
+  extension's tests.
+
+---
+
 ## Session: Back navigation in the wizards (2026-06-12)
 
 ### Goal
